@@ -1,0 +1,30 @@
+{
+  "name": "@thex/theia-extension",
+  "version": "0.1.0",
+  "description": "Theia extension for thex AI code editing tools",
+  "theiaExtensions": [
+    {
+      "frontend": "lib/browser/thex-frontend-module",
+      "backend": "lib/node/thex-backend-module"
+    }
+  ],
+  "keywords": [
+    "theia-extension"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "clean": "rm -rf lib",
+    "watch": "tsc --watch"
+  },
+  "dependencies": {
+    "@theia/core": "^1.45.0",
+    "@theia/monaco": "^1.45.0",
+    "@theia/filesystem": "^1.45.0",
+    "@theia/workspace": "^1.45.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "typescript": "^5.3.3"
+  }
+}
+

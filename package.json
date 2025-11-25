@@ -1,0 +1,23 @@
+{
+  "name": "thex",
+  "version": "0.1.0",
+  "description": "AI-powered code editing tool based on Theia IDE with MCP protocol",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "yarn workspaces run build",
+    "clean": "yarn workspaces run clean",
+    "test": "yarn workspaces run test",
+    "watch": "yarn workspaces run watch"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
+

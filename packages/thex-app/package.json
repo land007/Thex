@@ -1,0 +1,18 @@
+{
+  "name": "@thex/app",
+  "version": "0.1.0",
+  "description": "Theia application example for thex",
+  "scripts": {
+    "build": "theia build",
+    "start": "theia start",
+    "watch": "theia watch"
+  },
+  "dependencies": {
+    "@theia/core": "^1.45.0",
+    "@thex/theia-extension": "0.1.0"
+  },
+  "devDependencies": {
+    "@theia/cli": "^1.45.0"
+  }
+}
+
