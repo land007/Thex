@@ -1,7 +1,25 @@
+/**
+ * Tool Registry 工具模块
+ * 
+ * 提供工具注册和执行功能：
+ * - 执行内置工具（eslint, prettier, pytest, jest 等）
+ * - 注册自定义工具
+ * - 在 Docker 容器中安全执行工具
+ * 
+ * @module tools/tool-registry
+ */
+
 import { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { DockerSandbox } from '../sandbox/docker-sandbox.js';
 import * as path from 'path';
 
+/**
+ * Tool Registry 工具定义列表
+ * 
+ * 定义了两个 MCP 工具：
+ * 1. tool_registry_execute: 执行已注册的工具
+ * 2. tool_registry_register: 注册自定义工具
+ */
 export const toolRegistryTools: Tool[] = [
   {
     name: 'tool_registry_execute',
@@ -55,7 +73,11 @@ export const toolRegistryTools: Tool[] = [
   },
 ];
 
-// Built-in tool configurations
+/**
+ * 内置工具配置
+ * 
+ * 预定义的常用开发工具配置，包括命令、Docker 镜像和默认参数。
+ */
 const builtInTools: Map<string, ToolConfig> = new Map([
   ['eslint', {
     command: 'eslint',
@@ -94,15 +116,39 @@ const builtInTools: Map<string, ToolConfig> = new Map([
   }],
 ]);
 
-// Custom tool registry
+/**
+ * 自定义工具注册表
+ * 
+ * 存储用户注册的自定义工具配置。
+ */
 const customTools: Map<string, ToolConfig> = new Map();
 
+/**
+ * 工具配置接口
+ * 
+ * 定义工具的配置信息。
+ */
 interface ToolConfig {
+  /** 要执行的命令 */
   command: string;
+  /** Docker 镜像名称 */
   dockerImage: string;
+  /** 可选的默认参数 */
   defaultArgs?: string[];
 }
 
+/**
+ * 处理工具执行请求
+ * 
+ * 在 Docker 容器中执行已注册的工具（内置或自定义），返回执行结果。
+ * 
+ * @param params 参数对象
+ * @param params.toolName 工具名称
+ * @param params.args 可选的工具参数
+ * @param params.workingDirectory 可选的工作目录
+ * @returns 工具执行结果
+ * @throws 如果工具未找到或执行失败，抛出错误
+ */
 export async function handleToolRegistryExecute(params: {
   toolName: string;
   args?: string[];
@@ -112,28 +158,29 @@ export async function handleToolRegistryExecute(params: {
   const workingDir = params.workingDirectory || process.cwd();
   const absoluteWorkingDir = path.resolve(workingDir);
 
-  // Get tool configuration
+  // 获取工具配置（优先查找内置工具，然后查找自定义工具）
   const toolConfig = builtInTools.get(params.toolName) || customTools.get(params.toolName);
   
   if (!toolConfig) {
     throw new Error(`Tool not found: ${params.toolName}`);
   }
 
-  // Merge default args with provided args
+  // 合并默认参数和提供的参数（默认参数在前）
   const args = [...(toolConfig.defaultArgs || []), ...(params.args || [])];
 
   try {
+    // 在 Docker 沙箱中执行工具
     const result = await sandbox.executeTool(
       toolConfig.command,
       args,
       absoluteWorkingDir,
       toolConfig.dockerImage,
-      60000 // 60 second timeout
+      60000 // 60 秒超时
     );
 
     return {
       toolName: params.toolName,
-      success: result.exitCode === 0,
+      success: result.exitCode === 0,  // 退出代码为 0 表示成功
       result: {
         stdout: result.stdout,
         stderr: result.stderr,
@@ -146,18 +193,31 @@ export async function handleToolRegistryExecute(params: {
   }
 }
 
+/**
+ * 处理工具注册请求
+ * 
+ * 注册一个自定义工具到工具注册表，使其可以被执行。
+ * 
+ * @param params 参数对象
+ * @param params.toolName 工具名称（必须唯一）
+ * @param params.command 要执行的命令
+ * @param params.dockerImage Docker 镜像名称
+ * @param params.description 可选的工具描述
+ * @returns 注册结果
+ * @throws 如果工具已存在，抛出错误
+ */
 export async function handleToolRegistryRegister(params: {
   toolName: string;
   command: string;
   dockerImage: string;
   description?: string;
 }): Promise<any> {
-  // Check if tool already exists
+  // 检查工具是否已存在（内置工具或自定义工具）
   if (builtInTools.has(params.toolName) || customTools.has(params.toolName)) {
     throw new Error(`Tool already registered: ${params.toolName}`);
   }
 
-  // Register custom tool
+  // 注册自定义工具
   customTools.set(params.toolName, {
     command: params.command,
     dockerImage: params.dockerImage,

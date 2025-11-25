@@ -1,8 +1,21 @@
+/**
+ * Thex 命令和菜单贡献模块
+ * 
+ * 定义 Theia 命令和菜单项，用于访问 Thex 工具功能。
+ * 
+ * @module browser/thex-contribution
+ */
+
 import { injectable } from '@theia/core/shared/inversify';
 import { Command, CommandRegistry, MenuModelRegistry, CommandContribution, MenuContribution } from '@theia/core/lib/common';
 import { CommonMenus } from '@theia/core/lib/browser';
 import { ThexWidget } from './thex-widget';
 
+/**
+ * Thex 命令命名空间
+ * 
+ * 定义所有 Thex 相关的命令。
+ */
 export namespace ThexCommands {
     export const OPEN: Command = {
         id: 'thex:open',
@@ -40,9 +53,21 @@ export namespace ThexCommands {
     };
 }
 
+/**
+ * Thex 命令贡献类
+ * 
+ * 注册所有 Thex 相关的命令到 Theia 命令注册表。
+ */
 @injectable()
 export class ThexCommandContribution implements CommandContribution {
     
+    /**
+     * 注册命令
+     * 
+     * 将所有 Thex 工具命令注册到命令注册表。
+     * 
+     * @param registry 命令注册表
+     */
     registerCommands(registry: CommandRegistry): void {
         registry.registerCommand(ThexCommands.OPEN, {
             execute: () => {
@@ -88,9 +113,21 @@ export class ThexCommandContribution implements CommandContribution {
     }
 }
 
+/**
+ * Thex 菜单贡献类
+ * 
+ * 注册所有 Thex 相关的菜单项到 Theia 菜单注册表。
+ */
 @injectable()
 export class ThexMenuContribution implements MenuContribution {
     
+    /**
+     * 注册菜单
+     * 
+     * 在 Theia 的 View 菜单下创建 Thex Tools 子菜单，并添加所有工具命令。
+     * 
+     * @param menus 菜单注册表
+     */
     registerMenus(menus: MenuModelRegistry): void {
         menus.registerSubmenu([CommonMenus.VIEW], 'thex', 'Thex Tools');
         
